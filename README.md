@@ -31,6 +31,15 @@ contract and intentionally narrow scope are in
 ## Current status: deployed early experiment
 
 **Production address:** [https://jobtalk.roventics.com](https://jobtalk.roventics.com).
+
+Search metadata now describes AI-assisted recruitment without adding visible app
+copy. The frontend's production Nginx sends a canonical Link header for the public
+homepage and noindex for other HTML routes, and redirects explicit /index.html
+requests to / with query strings preserved. Existing robots/sitemap files still
+describe only the public entry; private API authentication is unchanged. These
+headers are served by production Nginx, not the Vite development server.
+The November 9 update passed the production Docker build, Nginx syntax and local
+HTTP checks for canonical/discovery files and redirects. No production rollout.
 The user confirmed the app and admin email-code login work on the VPS on
 2026-10-07. Broader recruiter/candidate usability feedback remains the next step.
 
