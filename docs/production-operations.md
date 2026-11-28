@@ -1,5 +1,35 @@
 # Deploy Job Talk through the existing Roventics proxy
 
+## Nginx security update (28 November 2026)
+
+Frontend and gateway pin official `nginx:1.30.8-alpine` by digest. After pulling
+`master`, replace only these services; retain backend, socket, database and .env:
+
+```sh
+docker compose --env-file .env -f prod.docker-compose.yaml build --pull frontend gateway
+docker compose --env-file .env -f prod.docker-compose.yaml run --rm --no-deps frontend nginx -t
+docker compose --env-file .env -f prod.docker-compose.yaml run --rm --no-deps gateway nginx -t
+docker compose --env-file .env -f prod.docker-compose.yaml up -d --no-deps --wait frontend gateway
+docker compose --env-file .env -f prod.docker-compose.yaml exec -T frontend nginx -v
+docker compose --env-file .env -f prod.docker-compose.yaml exec -T gateway nginx -v
+```
+
+Upgrade the shared HTTPS edge separately in Roventics; its
+`docs/nginx-security-update.md` coordinates all three apps. Preserve certificate
+mounts and database volumes; do not run `down`. Brief interruptions are expected.
+Builds, Nginx syntax/version, shared HTTPS routing, origin/private-route protection,
+socket-backed readiness, guest login/logout and 1280/390px rendering pass locally.
+No real SMTP or Gemini calls were made; VPS TLS/renewal remain operator checks.
+
+Backend regression results: 198 passed, three pre-existing mock draft-publication
+readiness failures reproduced against archived unchanged master:
+`test_admin_edits_publishes_and_closes_another_recruiters_draft_without_changing_owner`,
+`test_curated_draft_review_source_visibility_duplicate_and_publication`, and
+`test_curated_consent_aggregate_summary_access_and_closed_snapshots`.
+They are unrelated to Nginx and are not changed by this update.
+
+## Existing deployment architecture
+
 The VPS keeps its current public edge:
 
 ```text
